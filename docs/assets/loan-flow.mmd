@@ -1,0 +1,31 @@
+stateDiagram-v2
+    state "ACTIVE" as A
+    state "DEFAULT" as D
+    state "EXPIRED" as E
+    state "ACQUIRED" as Q
+    state "COMPLETED" as C
+
+    [*] --> A: Loan created day 0
+    A --> A: Interest paid stays current
+    A --> C: Fully repaid
+    A --> D: Day 30 payment unmade storage begins
+    D --> D: Partial payment not cleared
+    D --> A: All accrued amounts cleared
+    D --> C: Fully repaid
+    D --> E: Reaches validity period not extended
+    A --> E: Validity period passed
+    E --> C: Customer settles incl storage
+    E --> Q: Property taken into stock
+    Q --> [*]: Sold surplus to different entity
+    C --> [*]
+
+    note right of E
+        After expiry NO further
+        interest may accrue (legal)
+    end note
+    note right of Q
+        Sale value equals principal
+        plus accrued interest.
+        No surplus: any remaining
+        amount booked as storage fee
+    end note

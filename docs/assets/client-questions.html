@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif; color: #18181b; font-size: 11.5px; line-height: 1.45; margin: 0; }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  .sub { color: #71717a; font-size: 10.5px; margin-bottom: 10px; }
+  .meta { border:1px solid #e4e4e7; border-radius:6px; padding:6px 10px; margin-bottom:12px; color:#3f3f46; }
+  .q { border-left: 3px solid #d4a017; padding: 6px 0 6px 12px; margin: 9px 0; }
+  .q .t { font-weight: 700; }
+  .ref { color:#a1a1aa; font-weight: 400; font-size: 10px; }
+  .opts { color:#3f3f46; margin-top: 3px; }
+  .note { color:#52525b; }
+  hr { border:0; border-top:1px solid #e4e4e7; margin: 14px 0; }
+  h2 { font-size: 12.5px; margin: 4px 0 6px; }
+  ul { margin: 4px 0 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  .foot { color:#71717a; font-style: italic; margin-top: 12px; font-size: 10.5px; }
+</style></head><body>
+
+<h1>AMS Gold Loan System — Questions to Confirm Before Build</h1>
+<div class="sub">Six decisions needed before we write lifecycle and money-handling logic. Each changes the numbers the system produces. References point to <b>LOAN_FLOW.md</b>.</div>
+
+<div class="meta">Date: __________________ &nbsp;&nbsp; Attendees: ______________________________________________</div>
+
+<div class="q"><div class="t">1. Interest accrual basis <span class="ref">(§6.3)</span></div>
+<div>Does interest accrue <b>stepped</b> (each window's cumulative rate — 4% by day 7, 6% by day 14, 10% by day 30) or <b>pro-rata daily</b> (amount × rate × days/period)?</div>
+<div class="opts">☐ Stepped (cumulative window) &nbsp; ☐ Pro-rata daily &nbsp; ☐ Other: ________________</div></div>
+
+<div class="q"><div class="t">2. Redemption period columns <span class="ref">(§6.2)</span></div>
+<div>Which periods does each amount tier need? Current build: 7 / 14 / 30 / 90 days. Meeting also mentioned 60 days and 1 year.</div>
+<div class="opts">☐ 7 &nbsp; ☐ 14 &nbsp; ☐ 30 &nbsp; ☐ 60 &nbsp; ☐ 90 &nbsp; ☐ 365 days &nbsp; Other: ________________</div></div>
+
+<div class="q"><div class="t">3. Storage fees <span class="ref">(§8)</span></div>
+<div>(a) Rate: <b>$10/day</b> or <b>1% of loan value</b>? Per-branch? &nbsp; (b) Accrue from <b>day 0</b> or <b>default (day 30)</b>?</div>
+<div class="opts">(a) ☐ $10/day &nbsp; ☐ 1% of value &nbsp; ☐ Per-branch: __________ &nbsp;&nbsp; (b) ☐ Day 0 &nbsp; ☐ Day 30</div></div>
+
+<div class="q"><div class="t">4. Acquisition storage figure <span class="ref">(§10.2)</span></div>
+<div>Confirmed: sold to a <b>different entity</b>; <b>no surplus</b> — remainder booked as a <b>storage fee</b> (sale = principal + accrued interest + storage). One decision left: is storage the <b>pure balancing figure</b> (sale − principal − interest) or computed <b>independently</b> ($10/day or 1%) with any difference reconciled?</div>
+<div class="opts">☐ Balancing figure &nbsp; ☐ Independent ($10/day or 1%) reconciled &nbsp; ☐ Other: ________________</div></div>
+
+<div class="q"><div class="t">5. Validity period <span class="ref">(§3)</span></div>
+<div>Validity fixed at <b>90 days</b> for all loans, or <b>selectable per loan</b>? (Extensions to 120 days mentioned.)</div>
+<div class="opts">☐ Fixed 90 days &nbsp; ☐ Selectable per loan &nbsp; ☐ Default 90, extendable</div></div>
+
+<div class="q"><div class="t">6. Reporting averages <span class="ref">(§13)</span></div>
+<div class="opts">• <b>Dollar average</b> = monthly interest ÷ total principal (e.g. $50,144 ÷ $1.111M = 4.51%/mo). ☐ Correct<br>
+• <b>Loan average</b> = ____________________________________________ (please define)</div></div>
+
+<hr>
+<h2>Confirmed at meeting (for the record — no action needed)</h2>
+<ul>
+<li>5 statuses: Active / Default / Expired / Acquired / Completed</li>
+<li>Default transitions at day 29→30 (not day 31); default loans highlighted yellow</li>
+<li>Payment allocation: interest first, overflow to principal; optional discount field</li>
+<li>After expiry: no further interest may be charged</li>
+<li>Deferred to later phase: e-commerce / online orders, scrap-purchase rates, CashNet data migration</li>
+</ul>
+
+<div class="foot">Once 1–6 are answered, we begin the schema and lifecycle build per the gap list in §15.</div>
+
+</body></html>
