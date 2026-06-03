@@ -23,7 +23,7 @@ const LoanSchema = z.object({
   lvrPercent: z.number().min(1).max(80),
   interestRate: z.number().positive(),
   interestAmount: z.number().positive(),
-  periodDays: z.union([z.literal(7), z.literal(14), z.literal(30), z.literal(90)]),
+  periodDays: z.union([z.literal(7), z.literal(14), z.literal(30), z.literal(60), z.literal(90), z.literal(365)]),
   paymentMethod: z.enum(["CASH", "EFT"]),
   items: z.array(ItemSchema).min(1),
 });

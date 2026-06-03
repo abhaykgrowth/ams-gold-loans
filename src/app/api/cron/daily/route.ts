@@ -17,14 +17,14 @@ export async function GET(req: NextRequest) {
 
   // 1. Status transitions
   await prisma.$transaction([
-    // ACTIVE → DEFAULT: unpaid interest 30+ days overdue
+    // ACTIVE → DEFAULT: an interest period has come due unpaid (storage fees begin).
     prisma.loan.updateMany({
       where: {
         status: "ACTIVE",
         interestCharges: {
           some: {
             paidAt: null,
-            periodEnd: { lte: addDays(now, -30) },
+            periodEnd: { lte: now },
           },
         },
       },
@@ -70,27 +70,44 @@ export async function GET(req: NextRequest) {
 
     const alreadySent = (key: string) => loan.smsLogs.some((s) => s.type === key);
 
-    // A stage fires once, on the day its offset matches (offset is relative to due date).
-    const toSend = stages.filter(
-      (st) => st.enabled && daysSinceDue === st.offsetDays && !alreadySent(st.key)
-    );
+    // Robust staging: a stage is "eligible" once its offset day has been reached
+    // (daysSinceDue >= offset). If the cron skipped a day we don't miss it. To
+    // avoid backfill spam we actually *send* only the latest eligible stage; any
+    // earlier eligible stages that were never sent are logged as "skipped".
+    const eligible = stages
+      .filter((st) => st.enabled && daysSinceDue >= st.offsetDays && !alreadySent(st.key))
+      .sort((a, b) => a.offsetDays - b.offsetDays);
 
-    for (const stage of toSend) {
+    if (eligible.length === 0) continue;
+
+    const toSend = eligible[eligible.length - 1];
+    const toSkip = eligible.slice(0, eligible.length - 1);
+
+    // Mark missed earlier stages as skipped so they don't re-fire later.
+    for (const stage of toSkip) {
       try {
-        const body = renderSmsTemplate(stage.template, {
-          pledgeNumber: loan.pledgeNumber,
-          dueDate,
-          branchName: loan.branch.name,
-          branchPhone: loan.branch.phone,
-        });
-        const { sid, status } = await sendSms(loan.customer.phone, body);
         await prisma.smsLog.create({
-          data: { loanId: loan.id, type: stage.key as any, status, twilioSid: sid },
+          data: { loanId: loan.id, type: stage.key as any, status: "skipped", twilioSid: "missed" },
         });
-        results.smsSent++;
       } catch (err: any) {
-        results.errors.push(`Loan ${loan.pledgeNumber}: ${err.message}`);
+        results.errors.push(`Loan ${loan.pledgeNumber} (skip ${stage.key}): ${err.message}`);
       }
+    }
+
+    try {
+      const body = renderSmsTemplate(toSend.template, {
+        pledgeNumber: loan.pledgeNumber,
+        dueDate,
+        branchName: loan.branch.name,
+        branchPhone: loan.branch.phone,
+      });
+      const { sid, status } = await sendSms(loan.customer.phone, body);
+      await prisma.smsLog.create({
+        data: { loanId: loan.id, type: toSend.key as any, status, twilioSid: sid },
+      });
+      results.smsSent++;
+    } catch (err: any) {
+      results.errors.push(`Loan ${loan.pledgeNumber}: ${err.message}`);
     }
   }
 

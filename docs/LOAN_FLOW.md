@@ -65,6 +65,7 @@ CREATE                DEFAULT                MINIMUM                EXPIRES
 
 - **Day 0–29:** ACTIVE (while payments current).
 - **Day 29→30:** automatic transition to DEFAULT if the due payment is unmade. Storage fees begin accruing.
+  - **Implementation note (June 2026):** the cron transitions a loan to DEFAULT when the **first unpaid interest period's due date (`periodEnd`) has passed** (`periodEnd <= now`), not 30 days after it. For the standard 30-day period this is day 30; for shorter selected periods (7/14d) it is correspondingly earlier. This keeps DEFAULT aligned with the same due date used for SMS escalation. (Previously the cron waited an extra 30-day grace beyond `periodEnd`, which delayed default and storage accrual — corrected.)
 - **Day 90:** minimum loan validity per Pawnbroking Act. The earliest a loan may EXPIRE.
 - **Beyond 90 days:** EXPIRES if not extended or paid. After expiry, **no further interest may be charged** (legal). The loan stays on the books until acquired or settled.
 - **Partial payments while overdue:** loan **remains in DEFAULT** until *all* accrued amounts (interest + storage) are cleared. A partial payment does not return it to ACTIVE.
