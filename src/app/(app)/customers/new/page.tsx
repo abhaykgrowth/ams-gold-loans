@@ -97,12 +97,12 @@ export default function NewCustomerPage() {
             <CardTitle className="text-base">Customer Information (s70 Act)</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2 space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2 space-y-1.5">
                 <Label htmlFor="fullName">Full Name *</Label>
                 <Input id="fullName" value={form.fullName} onChange={(e) => set("fullName", e.target.value)} required />
               </div>
-              <div className="col-span-2 space-y-1.5">
+              <div className="sm:col-span-2 space-y-1.5">
                 <Label htmlFor="address">Address *</Label>
                 <Input id="address" value={form.address} onChange={(e) => set("address", e.target.value)} required />
               </div>

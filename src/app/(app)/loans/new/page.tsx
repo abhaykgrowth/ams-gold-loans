@@ -290,8 +290,8 @@ function NewLoanForm() {
                     </Button>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="col-span-2 space-y-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2 space-y-1">
                     <Label className="text-xs">Description *</Label>
                     <Input value={item.description} onChange={(e) => setItemField(i, "description", e.target.value)} placeholder="e.g. 9x7 NECKLACES 2x EARRING" required />
                   </div>
@@ -331,7 +331,7 @@ function NewLoanForm() {
         <Card>
           <CardHeader><CardTitle className="text-base">Loan Terms</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <Label className="text-xs">LVR % <span className="text-zinc-400">(editable; max {maxLvr}%)</span></Label>
                 <Input type="number" min={1} max={maxLvr} value={lvrPercent} onChange={(e) => setLvrPercent(Number(e.target.value))} />

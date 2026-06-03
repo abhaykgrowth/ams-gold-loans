@@ -70,7 +70,7 @@ export function LoanActions({ loan, role }: LoanActionsProps) {
   if (!canRedeem && !canAcquire) return null;
 
   return (
-    <div className="grid grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {canRedeem && (
         <Card className="border-green-200">
           <CardHeader><CardTitle className="text-base text-green-800">Redeem Loan</CardTitle></CardHeader>
